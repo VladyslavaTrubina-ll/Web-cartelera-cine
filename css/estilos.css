@@ -1,8 +1,11 @@
 /* =========================================
    VARIABLES & THEME
 ========================================= */
-:root {
+:root,
+[data-theme="dark"] {
   --show-reset: inline-block;
+
+  /* Основные цвета */
   --accent-color: #2d66f0;
   --normal-color: #82bbd7;
   --bg-color: #080505;
@@ -15,28 +18,84 @@
   --comra-color: #f3f9ff;
   --white-color: #d6d6d6;
 
+  /* Фиксированные цвета хедера и футера (не меняются темой) */
+  --chrome-bg: #333333;
+  --chrome-text: #e4e4e4;
+  --chrome-accent: #82bbd7;
+  --chrome-accent-text: #080505;
+
+  /* Единые цвета блоков на всех страницах */
+  --meta-label-color: var(--normal-color);
+  --block-bg: var(--white-color);
+  --block-inner-bg: rgba(0, 0, 0, 0.08);
+  --block-text: var(--text-color-dark);
+  --block-muted: var(--secondary-color);
+  --block-accent: var(--accent-color);
+  --block-border: rgba(51, 51, 51, 0.25);
+  --input-bg: var(--comra-color);
+  --input-border: rgba(51, 51, 51, 0.35);
+  --btn-text: var(--comra-color);
+
+  /* Формы входа и регистрации */
+  --form-bg: rgba(255, 255, 255, 0.33);
+  --form-border: rgba(214, 214, 214, 0.45);
+  --form-text: var(--white-color);
+  --form-link-hover: var(--normal-color);
+  --form-input-bg: var(--white-color);
+  --form-input-border: var(--white-color);
+
+  /* Оверлеи (карусель и постеры) */
+  --surface-overlay: rgba(8, 5, 5, 0.88);
+  --surface-overlay-box: rgba(214, 214, 214, 0.16);
+
+  /* Единые скругления */
   --radius-card: 16px;
   --radius-control: 8px;
+  --radius-pill: 999px;
+}
+
+[data-theme="light"] {
+  --bg-color: #f3f9ff;
+  --text-color-light: #080505;
+
+  --meta-label-color: var(--accent-color);
+  --block-bg: #ededed;
+  --block-inner-bg: #ffffff;
+  --block-text: #080505;
+  --block-muted: #555555;
+  --block-accent: var(--accent-color);
+  --block-border: rgba(51, 51, 51, 0.18);
+  --input-bg: #ffffff;
+  --input-border: #bdbdbd;
+  --btn-text: #ffffff;
+
+  --form-bg: #ededed;
+  --form-border: rgba(51, 51, 51, 0.2);
+  --form-text: #333333;
+  --form-link-hover: var(--accent-color);
+  --form-input-bg: #ffffff;
+  --form-input-border: #bdbdbd;
+
+  --surface-overlay: rgba(8, 5, 5, 0.82);
+  --surface-overlay-box: rgba(237, 237, 237, 0.16);
 }
 
 /* =========================================
    GLOBAL RESETS & LAYOUT
 ========================================= */
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* 
-  Flex layout ensures natural flow: Header -> Form -> Carousel -> Footer.
-  Carousel and Footer scroll naturally with the page.
-*/
 body {
   min-height: 100vh;
   font-family: Inter, Arial, sans-serif;
   background-color: var(--bg-color);
-  color: var(--normal-color);
+  color: var(--text-color-light);
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
@@ -48,59 +107,77 @@ a {
 }
 
 /* =========================================
-   HEADERS & NAVBAR
+   HEADER & NAVBAR (FIXED THEME)
 ========================================= */
 header {
-  background-color: var(--primary-color);
-  padding: 10px 20px;
-  color: var(--text-color-light);
+  background-color: var(--chrome-bg);
+  padding: 12px 24px;
+  color: var(--chrome-text);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   z-index: 100;
 }
 
-.logo a {
+header a,
+header .logo a,
+header nav a {
+  color: var(--chrome-text);
   text-decoration: none;
+  font-weight: 500;
 }
 
-#reset-button {
-  margin-left: 15px;
-  padding: 5px 10px;
-  font-size: 0.9em;
-  border: none;
-  border-radius: 5px;
-  background-color: var(--secondary-color);
-  color: var(--text-color-light);
-  cursor: pointer;
-  display: var(--show-reset);
-}
-#reset-button:hover {
-  background-color: #777;
+header a:hover,
+header .logo a:hover,
+header nav a:hover {
+  color: var(--chrome-accent);
 }
 
 .user-info {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  color: var(--chrome-text);
+}
+
+.user-info a,
+.user-info button,
+#logout-btn,
+.logout-btn,
+.btn-logout {
+  padding: 6px 14px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--chrome-accent);
+  background: transparent;
+  color: var(--chrome-accent);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.user-info a:hover,
+.user-info button:hover,
+#logout-btn:hover,
+.logout-btn:hover,
+.btn-logout:hover {
+  background: var(--chrome-accent);
+  color: var(--chrome-accent-text);
 }
 
 /* =========================================
    FORMS (LOGIN & REGISTRATION)
 ========================================= */
-/* =========================================
-   FORMS (LOGIN & REGISTRATION)
-========================================= */
-/* Unified Glassmorphism Card for BOTH Login and Registration */
 .login-box,
 form#formRegistroCliente {
   width: 95%;
   max-width: 950px;
   margin: 4vh auto;
   padding: 40px;
-  background: color-mix(in srgb, var(--white-color) 33%, transparent);
+  background: var(--form-bg);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--white-color) 60%, transparent);
+  border: 1px solid var(--form-border);
   border-radius: var(--radius-card);
   z-index: 50;
   display: flex;
@@ -108,7 +185,6 @@ form#formRegistroCliente {
   gap: 15px;
 }
 
-/* Extra flex container inside login box */
 .login-box form {
   display: flex;
   flex-direction: column;
@@ -119,7 +195,7 @@ form#formRegistroCliente {
 form#formRegistroCliente h2 {
   margin-bottom: 10px;
   text-align: center;
-  color: var(--white-color);
+  color: var(--form-text);
   font-size: 2rem;
   font-weight: bold;
 }
@@ -129,18 +205,19 @@ form#formRegistroCliente label {
   margin-bottom: -5px;
   white-space: nowrap;
   font-weight: 600;
-  color: var(--white-color);
+  color: var(--form-text);
 }
 
 .login-box input,
 form#formRegistroCliente input {
   width: 100%;
   padding: 12px 15px;
-  border: 1.5px solid var(--white-color);
+  border: 1.5px solid var(--form-input-border);
   border-radius: var(--radius-control);
   font-size: 1rem;
-  background: color-mix(in srgb, var(--white-color) 90%, transparent);
-  transition: all 0.3s ease;
+  background: var(--form-input-bg);
+  color: var(--text-color-dark);
+  transition: border-color 0.25s ease;
 }
 
 .login-box input:focus,
@@ -155,18 +232,19 @@ form#formRegistroCliente button {
   padding: 12px 35px;
   margin-top: 5px;
   background: var(--accent-color);
-  color: var(--white-color);
+  color: var(--btn-text);
   border: none;
   border-radius: var(--radius-control);
   cursor: pointer;
   font-weight: bold;
   font-size: 1rem;
-  transition: all 0.3s ease;
+  transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
 .login-box button:hover,
 form#formRegistroCliente button:hover {
   background: var(--normal-color);
+  color: var(--text-color-dark);
   transform: translateY(-2px);
 }
 
@@ -174,12 +252,12 @@ form#formRegistroCliente button:hover {
 form#formRegistroCliente p {
   text-align: center;
   margin: 0;
-  color: var(--white-color);
+  color: var(--form-text);
 }
 
 .login-box p a,
 form#formRegistroCliente p a {
-  color: var(--white-color);
+  color: var(--form-text);
   font-weight: bold;
   text-decoration: none;
 }
@@ -187,18 +265,18 @@ form#formRegistroCliente p a {
 .login-box p a:hover,
 form#formRegistroCliente p a:hover {
   text-decoration: underline;
-  color: var(--normal-color);
+  color: var(--form-link-hover);
 }
 
 /* =========================================
-   3D CAROUSEL (Normal Document Flow)
+   3D CAROUSEL
 ========================================= */
 #carousel-wrapper {
-  position: relative; /* Restored to normal flow, NOT absolute */
+  position: relative;
   width: 100%;
-  height: 38vh; /* Balances space to let the footer peek in without scrolling */
+  height: 38vh;
   min-height: 300px;
-  margin-bottom: 5px; /* Exactly 5px gap before footer */
+  margin-bottom: 5px;
   pointer-events: none;
   z-index: 10;
 }
@@ -209,15 +287,11 @@ form#formRegistroCliente p a:hover {
   pointer-events: auto;
 }
 
-#carousel-wrapper .slider {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
+#carousel-wrapper .slider,
 #carousel-wrapper .wrap {
   width: 100%;
   height: 100%;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -225,11 +299,8 @@ form#formRegistroCliente p a:hover {
 
 #carousel-wrapper .loader {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: #000;
+  inset: 0;
+  background: var(--bg-color);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -238,25 +309,29 @@ form#formRegistroCliente p a:hover {
   z-index: 2000;
   transition: opacity 0.5s ease;
 }
+
 #carousel-wrapper .loader.hidden {
   opacity: 0;
   pointer-events: none;
 }
+
 #carousel-wrapper .spinner {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #fff;
+  border: 3px solid var(--block-border);
+  border-top-color: var(--text-color-light);
   animation: spin 1s linear infinite;
 }
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
+
 #carousel-wrapper .loader-text {
-  color: #fff;
+  color: var(--text-color-light);
   font-size: 14px;
 }
 
@@ -271,9 +346,11 @@ form#formRegistroCliente p a:hover {
   opacity: 0;
   transition: opacity 0.5s ease;
 }
+
 #carousel-wrapper .viewport.visible {
   opacity: 1;
 }
+
 #carousel-wrapper .viewport.dragging {
   cursor: grabbing;
 }
@@ -287,29 +364,19 @@ form#formRegistroCliente p a:hover {
   transform-style: preserve-3d;
 }
 
-#carousel-wrapper .title {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 15vw;
-  color: rgba(0, 0, 0, 0.2);
-  pointer-events: none;
-}
-
 #carousel-wrapper .card {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  inset: 0;
   margin: auto;
   height: 32vh;
   max-height: 350px;
-  aspect-ratio: 16/9;
+  aspect-ratio: 16 / 9;
   margin-right: 2vw;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   cursor: pointer;
   opacity: 0;
 }
+
 #carousel-wrapper .card-inner {
   width: 100%;
   height: 100%;
@@ -317,6 +384,7 @@ form#formRegistroCliente p a:hover {
   overflow: hidden;
   pointer-events: none;
 }
+
 #carousel-wrapper .card-inner img {
   position: relative;
   left: -5%;
@@ -327,21 +395,19 @@ form#formRegistroCliente p a:hover {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
+
 #carousel-wrapper .card-inner img.loaded {
   opacity: 1;
 }
+
 #carousel-wrapper .copy {
   display: none;
 }
 
-/* Fullscreen Overlay */
 #carousel-wrapper .fullscreen-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.97);
+  inset: 0;
+  background: var(--surface-overlay);
   display: none;
   align-items: center;
   justify-content: center;
@@ -350,10 +416,12 @@ form#formRegistroCliente p a:hover {
   transition: opacity 0.3s ease;
   backdrop-filter: blur(20px);
 }
+
 #carousel-wrapper .fullscreen-overlay.active {
   display: flex;
   opacity: 1;
 }
+
 #carousel-wrapper .fullscreen-container {
   display: flex;
   gap: 40px;
@@ -361,50 +429,57 @@ form#formRegistroCliente p a:hover {
   max-height: 85vh;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  border-radius: 20px;
+  background: var(--surface-overlay-box);
+  border: 1px solid var(--form-border);
+  border-radius: var(--radius-card);
   padding: 20px;
 }
+
 #carousel-wrapper .fullscreen-image-wrapper {
   flex: 1.5;
   display: flex;
   justify-content: center;
 }
+
 #carousel-wrapper .fullscreen-image {
   max-width: 100%;
   max-height: 75vh;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
+
 #carousel-wrapper .fullscreen-info {
   flex: 1;
-  color: #fff;
+  color: var(--chrome-text);
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+
 #carousel-wrapper .fullscreen-title {
   font-size: 2.5rem;
   font-weight: bold;
 }
+
 #carousel-wrapper .fullscreen-comment {
   font-size: 1.1rem;
-  color: #e0e0e0;
+  color: var(--chrome-text);
 }
 
 #carousel-wrapper .close-button,
 #carousel-wrapper .nav-button {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
+  background: var(--surface-overlay-box);
+  border: 1px solid var(--form-border);
   border-radius: 50%;
-  color: #fff;
+  color: var(--chrome-text);
   cursor: pointer;
   position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 #carousel-wrapper .close-button {
   top: 20px;
   right: 20px;
@@ -412,6 +487,7 @@ form#formRegistroCliente p a:hover {
   height: 50px;
   font-size: 24px;
 }
+
 #carousel-wrapper .nav-button {
   top: 50%;
   transform: translateY(-50%);
@@ -419,29 +495,33 @@ form#formRegistroCliente p a:hover {
   height: 60px;
   font-size: 20px;
 }
+
 #carousel-wrapper .nav-button.prev {
   left: 20px;
 }
+
 #carousel-wrapper .nav-button.next {
   right: 20px;
 }
+
 #carousel-wrapper .image-counter {
   position: absolute;
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  color: #fff;
-  background: rgba(0, 0, 0, 0.6);
+  color: var(--chrome-text);
+  background: var(--surface-overlay);
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
 }
 
 /* =========================================
-   MOVIES & PURCHASE (Other Sections)
+   MOVIES CATALOG GRID
 ========================================= */
 body h1 {
   text-align: center;
   margin: 20px 0;
+  color: var(--meta-label-color);
 }
 
 .moviePoster {
@@ -452,236 +532,206 @@ body h1 {
   max-width: 1400px;
   margin: 0 auto;
 }
+
 .pelicula-card {
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   cursor: pointer;
-  aspect-ratio: 2/3;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s;
+  aspect-ratio: 2 / 3;
+  border: 1px solid var(--block-border);
+  transition: transform 0.3s ease;
 }
+
 .pelicula-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
 }
+
 .pelicula-card img.poster {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+
 .pelicula-card h3 {
   position: absolute;
   bottom: 50px;
   left: 15px;
-  color: white;
+  color: var(--chrome-text);
   margin: 0;
   z-index: 2;
   font-size: 1.3rem;
   font-weight: bold;
-  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
 }
+
 .pelicula-card p {
   position: absolute;
   bottom: 20px;
   left: 15px;
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--chrome-text);
   margin: 0;
   z-index: 2;
 }
+
 .pelicula-card::after {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset: auto 0 0 0;
   height: 50%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  background: linear-gradient(to top, var(--surface-overlay), transparent);
   z-index: 1;
   pointer-events: none;
 }
 
-.info-compra,
-.compra-realizada,
-.receipt,
-.pago {
-  background: var(--comra-color);
-  margin: 30px auto;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  padding: 25px;
-  max-width: 550px;
-}
-#btnPagar,
-.btn-volver {
-  background: linear-gradient(135deg, var(--accent-color) 0%, #2c1fa5 100%);
-  color: white;
-  border: none;
-  padding: 12px 30px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
-  margin-top: 20px;
-}
-
 /* =========================================
-   FOOTER
+   MOVIE DETAILS & SESSIONS
 ========================================= */
-footer,
-.site-footer {
-  background-color: var(--primary-color);
-  color: var(--text-color-light);
-  padding: 40px 20px 20px 20px;
-  text-align: center;
-  z-index: 100;
-  margin-top: 60px; /* Default margin for other pages */
-}
-
-/* Removes top margin ONLY when footer comes directly after the carousel to respect the 5px gap */
-#carousel-wrapper + footer,
-#carousel-wrapper ~ footer {
-  margin-top: 0 !important;
-}
-
-.footer-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 30px;
-  max-width: 1200px;
-  margin: 0 auto 30px auto;
-}
-.footer-section h3 {
-  color: var(--accent-color);
-  margin-bottom: 15px;
-}
-.footer-section ul {
-  list-style: none;
-}
-.footer-section p,
-.footer-section ul li {
-  color: rgba(228, 228, 228, 0.9);
-  font-size: 0.95rem;
-}
-
-/* =========================================
-   MEDIA QUERIES (Mobile view)
-========================================= */
-@media (max-width: 768px) {
-  .login-box,
-  form#formRegistroCliente {
-    width: 95%;
-    padding: 25px;
-    margin: 2vh auto;
-  }
-  #carousel-wrapper {
-    height: 30vh;
-  }
-  #carousel-wrapper .card {
-    height: 25vh;
-    margin-right: 3vw;
-  }
-
-  .moviePoster {
-    grid-template-columns: 1fr;
-  }
-  .info-compra,
-  .pago,
-  .compra-realizada,
-  .receipt {
-    width: 95%;
-    padding: 15px;
-  }
-}
-
-/* =========================================
-   MOVIE DETAILS & TICKET PURCHASE
-========================================= */
-/* Desktop Layout: Two columns */
 main.pelicula {
-  display: flex;
-  gap: 40px;
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 28px repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto 1fr;
+  row-gap: 18px;
+  column-gap: 16px;
   max-width: 1100px;
+  width: 100%;
   margin: 40px auto;
   padding: 0 20px;
-  align-items: flex-start;
+  align-items: start;
+  color: var(--text-color-light);
 }
 
-/* Left Column: Movie Info */
 #info-pelicula {
-  flex: 1;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+  display: contents;
 }
 
-#info-pelicula h2 {
+#info-pelicula > h2 {
+  grid-column: 1;
+  grid-row: 1;
+  display: var(--show-reset);
   text-align: center;
-  color: var(--normal-color);
-  font-size: 1.8rem;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-color-light);
+  line-height: 1.15;
 }
 
-#info-pelicula img {
-  width: 100%; /* Fixes the massive image issue on mobile */
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+#info-pelicula > img {
+  grid-column: 1;
+  grid-row: 2 / 6;
+  width: 100%;
+  border-radius: var(--radius-card);
   object-fit: cover;
 }
 
-/* Right Column: Purchase Form */
+/* Таблица описания сдвинута вправо под блок оплаты */
+#info-pelicula > p {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--text-color-light);
+  margin-top: 8px;
+}
+
+#info-pelicula > p:nth-of-type(1) {
+  grid-column: 3;
+}
+
+#info-pelicula > p:nth-of-type(2) {
+  grid-column: 4;
+}
+
+#info-pelicula > p:nth-of-type(3) {
+  grid-column: 5;
+}
+
+#info-pelicula > p strong {
+  color: var(--meta-label-color);
+  font-weight: 700;
+}
+
+#info-pelicula > p:last-of-type {
+  grid-column: 3 / 6;
+  grid-row: 4;
+  display: block;
+  text-align: center;
+  line-height: 1.6;
+  margin-top: 0;
+}
+
 div.compra {
-  flex: 1.5;
-  background: rgb(255 255 255 / 40%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  padding: 30px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  grid-column: 3 / 6;
+  grid-row: 1 / 3;
+  background: transparent;
+  border: none;
+  padding: 0;
 }
 
 div.compra h2 {
-  margin-bottom: 25px;
-  color: var(--primary-color);
+  display: var(--show-reset);
+  font-size: 2rem;
+  margin-bottom: 24px;
+  color: var(--text-color-light);
+  border-bottom: 2px solid var(--block-border);
+  padding-bottom: 12px;
 }
 
 .section-radio {
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
 .section-radio h3 {
-  margin-bottom: 15px;
-  color: var(--secondary-color);
-  font-size: 1.1rem;
+  display: var(--show-reset);
+  margin-bottom: 14px;
+  font-size: 1.2rem;
+  color: var(--meta-label-color);
 }
 
-/* Radio Button Cards (Restoring the look from Image 2) */
+.radio-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.radio-wrapper input[type="radio"] {
+  display: none;
+}
+
 .radio-wrapper label {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px;
-  border: 1.5px solid rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-  margin-bottom: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 20px;
+  background: var(--block-bg);
+  color: var(--block-text);
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.7);
-  transition: all 0.2s ease;
+  min-width: 160px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
 .radio-wrapper label:hover {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: #a4bccc;
+  border-color: var(--meta-label-color);
+  transform: translateY(-3px);
 }
 
-/* Highlights the whole box when the radio is selected */
 .radio-wrapper label:has(input:checked) {
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 2px rgba(45, 102, 240, 0.3);
-  background: #fff;
+  background: var(--accent-color);
+  color: var(--btn-text);
+  border-color: var(--normal-color);
 }
 
-/* Structure inside the JS generated labels */
+.radio-wrapper label:has(input:checked) .num-sesion,
+.radio-wrapper label:has(input:checked) .num-sillas,
+.radio-wrapper label:has(input:checked) .precio {
+  color: var(--btn-text);
+}
+
 .inputAndLeftText {
   display: flex;
   align-items: center;
@@ -696,242 +746,34 @@ div.compra h2 {
 .fecha-sesion,
 .hora-sesion {
   font-weight: bold;
-  font-size: 1.05rem;
-}
-.num-sesion,
-.num-sillas {
-  font-size: 0.85rem;
-  color: var(--secondary-color);
-  margin-top: 3px;
-}
-.precio {
-  font-weight: bold;
-  color: var(--accent-color);
-  font-size: 1.1rem;
-}
-
-/* Bottom inputs and pricing */
-.section-user-input {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-top: 10px;
-}
-
-.cantidad-entradas {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  font-weight: bold;
-}
-
-.cantidad-entradas input {
-  width: 70px;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1.5px solid #ccc;
-  font-size: 1rem;
-  text-align: center;
-}
-
-.cantidad-entradas input:focus {
-  outline: 2px solid var(--accent-color);
-}
-
-#mensaje-error {
-  color: var(--red-color);
-  font-size: 0.9rem;
-  font-weight: bold;
-}
-#descuento {
-  color: var(--green-color);
-  font-weight: bold;
-  font-size: 0.95rem;
-  display: block;
-  margin-top: 5px;
-}
-#precioTotal {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: var(--primary-color);
-}
-
-/* =========================================
-   MEDIA QUERIES (Mobile responsiveness for pelicula.html)
-========================================= */
-@media (max-width: 850px) {
-  main.pelicula {
-    flex-direction: column; /* Stacks image on top, form on bottom */
-    align-items: center;
-    gap: 30px;
-    padding: 0 15px;
-    margin-top: 20px;
-  }
-
-  #info-pelicula,
-  div.compra {
-    width: 100%;
-    max-width: 100%; /* Allows full width on mobile */
-  }
-
-  div.compra {
-    padding: 20px;
-  }
-}
-/* =========================================
-   CINEMATIC MOVIE DETAILS (Option 1)
-========================================= */
-/* Desktop Layout */
-main.pelicula {
-  display: flex;
-  gap: 60px;
-  max-width: 1100px;
-  margin: 50px auto;
-  padding: 0 20px;
-  align-items: flex-start;
-}
-
-/* Left Column: Fixed Poster & Info */
-#info-pelicula {
-  flex: 1;
-  max-width: 360px;
-  position: sticky;
-  top: 30px; /* Poster stays visible while scrolling sessions */
-}
-
-#info-pelicula h2 {
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: var(--primary-color);
-  margin-bottom: 20px;
-  line-height: 1.1;
-}
-
-#info-pelicula img {
-  width: 100%;
-  border-radius: 16px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-  margin-bottom: 25px;
-  object-fit: cover;
-}
-
-/* Make text look cleaner */
-#info-pelicula p {
-  margin-bottom: 12px;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--secondary-color);
-}
-#info-pelicula p strong {
-  color: var(--primary-color);
-}
-
-/* Right Column: Seamless Ticket Area */
-div.compra {
-  flex: 1.5;
-  background: transparent; /* No more form box */
-  border: none;
-  box-shadow: none;
-  backdrop-filter: none;
-  padding: 0;
-}
-
-div.compra h2 {
-  font-size: 2rem;
-  margin-bottom: 30px;
-  color: var(--primary-color);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.1);
-  padding-bottom: 15px;
-}
-
-.section-radio {
-  margin-bottom: 40px;
-}
-
-.section-radio h3 {
-  margin-bottom: 15px;
-  font-size: 1.2rem;
-  color: var(--secondary-color);
-}
-
-/* Horizontal Clickable Cards */
-.radio-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.radio-wrapper label {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 16px 20px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 2px solid transparent;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-width: 160px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-}
-
-.radio-wrapper label:hover {
-  background: #ffffff;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* MAGIC: Hide the default radio buttons */
-.radio-wrapper input[type="radio"] {
-  display: none;
-}
-
-/* Active Selected State */
-.radio-wrapper label:has(input:checked) {
-  background: var(--accent-color);
-  color: #ffffff;
-  border-color: var(--accent-color);
-  box-shadow: 0 10px 25px rgba(45, 102, 240, 0.4);
-}
-
-/* Text colors inside active card */
-.radio-wrapper label:has(input:checked) .num-sesion,
-.radio-wrapper label:has(input:checked) .num-sillas,
-.radio-wrapper label:has(input:checked) .precio {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-/* Internal structure of JS generated labels */
-.inputAndLeftText {
-  display: flex;
-  align-items: center;
-}
-.fecha-sesion,
-.hora-sesion {
-  font-weight: bold;
   font-size: 1.1rem;
   margin-bottom: 4px;
   display: block;
 }
+
 .num-sesion,
 .num-sillas {
   font-size: 0.9rem;
-  color: var(--secondary-color);
+  color: var(--block-muted);
 }
+
 .precio {
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--block-accent);
   font-size: 1.2rem;
   margin-top: 10px;
 }
 
-/* Final Purchase Area */
 .section-user-input {
-  background: rgba(255, 255, 255, 0.4);
-  padding: 25px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: var(--block-bg);
+  color: var(--block-text);
+  padding: 24px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--block-border);
+  margin-top: 16px;
 }
 
 .cantidad-entradas {
@@ -939,16 +781,18 @@ div.compra h2 {
   align-items: center;
   gap: 15px;
   font-weight: bold;
+  color: var(--block-text);
 }
 
 .cantidad-entradas input {
   width: 80px;
   padding: 10px;
-  border-radius: 8px;
-  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-color-dark);
   font-size: 1.1rem;
   text-align: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .cantidad-entradas input:focus {
@@ -956,86 +800,416 @@ div.compra h2 {
   border-color: var(--accent-color);
 }
 
-/* ANTI-JUMP fixes */
 #mensaje-error {
   color: var(--red-color);
   font-size: 0.9rem;
   font-weight: bold;
-  display: block;
-  min-height: 20px; /* Holds space so content doesn't jump */
-  margin-top: 5px;
+  min-height: 20px;
 }
 
 #descuento {
   color: var(--green-color);
   font-weight: bold;
   font-size: 0.95rem;
-  display: block;
-  min-height: 20px; /* Holds space */
+  min-height: 20px;
 }
 
 #precioTotal {
   font-size: 1.6rem;
   font-weight: 800;
-  color: var(--primary-color);
-  margin: 15px 0;
+  color: var(--block-text);
   min-height: 35px;
 }
 
-#btnPagar {
+#btnPagar,
+.btn-volver {
   width: 100%;
-  max-width: 250px; /* Looks sleeker */
-  padding: 16px;
-  border-radius: 30px; /* Pill shaped button */
-  font-size: 1.1rem;
+  max-width: 260px;
+  padding: 14px 28px;
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--accent-color);
+  color: var(--btn-text);
+  font-size: 1.05rem;
+  font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#btnPagar:hover,
+.btn-volver:hover {
+  background: var(--normal-color);
+  color: var(--text-color-dark);
 }
 
 /* =========================================
-   MEDIA QUERIES (Mobile responsiveness)
+   COMPRA.HTML (2-COLUMN LAYOUT)
+========================================= */
+.compra-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 28px;
+  align-items: start;
+  max-width: 1100px;
+  width: 100%;
+  margin: 36px auto;
+  padding: 0 20px;
+}
+
+.info-compra {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--block-bg);
+  border: 1px solid var(--block-border);
+  color: var(--block-text);
+}
+
+.compra-header-card,
+.sesion-info,
+.entrada-info {
+  padding: 16px 18px;
+  border-radius: var(--radius-control);
+  background: var(--block-inner-bg);
+  border-left: 4px solid var(--block-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compra-header-card p,
+.sesion-info p,
+.entrada-info p {
+  line-height: 1.45;
+  color: var(--block-text);
+}
+
+.pago-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--block-bg);
+  border: 1px solid var(--block-border);
+  color: var(--block-text);
+}
+
+.total-compra {
+  order: 1;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--block-accent);
+}
+
+.pago {
+  display: contents;
+}
+
+#form-pago {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#form-pago label {
+  color: var(--block-accent);
+  font-weight: 700;
+}
+
+#form-pago input[type="number"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-color-dark);
+  font-size: 1rem;
+}
+
+#form-pago input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.cambio-box {
+  order: 3;
+  padding: 14px 18px;
+  border-radius: var(--radius-control);
+  background: var(--block-inner-bg);
+  border: 1px solid var(--block-border);
+}
+
+#mensajeCompra {
+  text-align: center;
+  color: var(--green-color);
+  font-weight: 700;
+  min-height: 20px;
+}
+
+.pago-panel #btnPagar {
+  order: 4;
+  max-width: 100%;
+}
+
+/* =========================================
+   FACTURA.HTML (NON-TABLE RECEIPT)
+========================================= */
+main.ticket-system {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 36px auto;
+  padding: 0 20px;
+}
+
+main.ticket-system .top {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.compra-realizada {
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--block-bg);
+  border: 1px solid var(--block-border);
+  color: var(--block-text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.compra-realizada h2 {
+  color: var(--block-accent);
+}
+
+.info-factura {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.receipt.qr-code {
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--block-bg);
+  border: 1px solid var(--block-border);
+  color: var(--block-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.receipt.qr-code .qr {
+  width: 180px;
+  height: 180px;
+}
+
+/* =========================================
+   TEST THEME FLOATING BUTTON
+========================================= */
+.theme-toggle-float {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 4000;
+  padding: 10px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--chrome-accent);
+  background: var(--chrome-bg);
+  color: var(--chrome-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================================
+   MEDIA QUERIES (MOBILE)
 ========================================= */
 @media (max-width: 850px) {
-  main.pelicula {
+  header {
     flex-direction: column;
     align-items: center;
-    gap: 30px;
-    margin-top: 20px;
+    text-align: center;
+    padding: 12px 14px;
+    gap: 8px;
   }
 
-  #info-pelicula {
-    position: static;
-    max-width: 100%;
+  .user-info {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .user-info a,
+  .user-info button,
+  #logout-btn,
+  .logout-btn,
+  .btn-logout {
+    width: 100%;
+    max-width: 240px;
     text-align: center;
   }
 
-  #info-pelicula img {
-    max-width: 75%; /* Keeps poster from being too huge */
-    margin: 0 auto 20px auto;
+  main.pelicula {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 12px 8px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+
+  #info-pelicula > h2 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: 1.55rem;
+  }
+
+  #info-pelicula > img {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: 80%;
+    margin: 0 auto;
+  }
+
+  #info-pelicula > p {
+    grid-row: 3;
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  #info-pelicula > p:nth-of-type(1) {
+    grid-column: 1;
+  }
+
+  #info-pelicula > p:nth-of-type(2) {
+    grid-column: 2;
+  }
+
+  #info-pelicula > p:nth-of-type(3) {
+    grid-column: 3;
+  }
+
+  #info-pelicula > p:last-of-type {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    font-size: 0.92rem;
   }
 
   div.compra {
+    grid-column: 1 / -1;
+    grid-row: 5;
     width: 100%;
+    margin-top: 8px;
   }
 
-  /* Horizontal swipe for dates/times on mobile */
   .radio-wrapper {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 15px;
-    -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
-    scrollbar-width: none; /* Hide scrollbar Firefox */
-  }
-  .radio-wrapper::-webkit-scrollbar {
-    display: none; /* Hide scrollbar Chrome/Safari */
+    flex-direction: column;
   }
 
   .radio-wrapper label {
-    flex: 0 0 auto; /* Prevent shrinking */
+    width: 100%;
   }
 
-  #btnPagar {
+  .compra-layout,
+  main.ticket-system .top {
+    grid-template-columns: 1fr;
+    margin: 20px auto;
+    padding: 0 15px;
+    gap: 18px;
+  }
+
+  #btnPagar,
+  .btn-volver {
     max-width: 100%;
   }
+}
+
+@media (max-width: 768px) {
+  .login-box,
+  form#formRegistroCliente {
+    width: 95%;
+    padding: 25px;
+    margin: 2vh auto;
+  }
+
+  #carousel-wrapper {
+    height: 30vh;
+  }
+
+  #carousel-wrapper .card {
+    height: 25vh;
+    margin-right: 3vw;
+  }
+
+  .moviePoster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .pelicula-card h3 {
+    bottom: 36px;
+    left: 10px;
+    font-size: 0.98rem;
+  }
+
+  .pelicula-card p {
+    bottom: 12px;
+    left: 10px;
+    font-size: 0.82rem;
+  }
+}
+
+/* =========================================
+   FOOTER (FIXED THEME)
+========================================= */
+footer,
+.site-footer {
+  background-color: var(--chrome-bg);
+  color: var(--chrome-text);
+  padding: 40px 20px 20px;
+  text-align: center;
+  z-index: 100;
+  margin-top: 60px;
+}
+
+#carousel-wrapper + footer,
+#carousel-wrapper ~ footer {
+  margin-top: 0;
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto 30px;
+}
+
+.footer-section h3 {
+  color: var(--accent-color);
+  margin-bottom: 15px;
+}
+
+.footer-section ul {
+  list-style: none;
+}
+
+.footer-section p,
+.footer-section ul li,
+.footer-section a {
+  color: var(--chrome-text);
+  font-size: 0.95rem;
 }
