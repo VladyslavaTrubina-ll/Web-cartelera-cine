@@ -11,6 +11,21 @@
   <body>
     <header id="header"></header>
     <h1>Now Showing</h1>
+
+    <form id="catalogFilters" class="catalog-controls">
+      <input
+        type="text"
+        id="searchMovie"
+        placeholder="Search movie by title..."
+        aria-label="Search movie by title"
+      />
+      <select id="filterCategory" aria-label="Filter by category">
+        <option value="0">All categories</option>
+      </select>
+      <button type="submit" id="btnSearch">Search</button>
+      <button type="button" id="btnResetFilters">Reset</button>
+    </form>
+
     <div id="listaPeliculas" class="moviePoster"></div>
     <script type="module" src="js/moviePoster.js"></script>
   </body>
