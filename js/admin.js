@@ -66,25 +66,79 @@ formMovie?.addEventListener("submit", (e) => {
   }
 });
 
-// Client-side validation for the Session form
+// Sync available seats limit when hall changes and validate Session form
 const formSession = document.getElementById("formSession");
 const sessionError = document.getElementById("sessionError");
+const hallSelect = document.getElementById("ses_sala");
+const availableInput = document.getElementById("ses_available");
+const capacityHint = document.getElementById("hallCapacityHint");
+
+function getSelectedHallCapacity() {
+  const selectedOption = hallSelect?.options[hallSelect.selectedIndex];
+  return Number(selectedOption?.dataset?.seats || 0);
+}
+
+function syncHallCapacity(autoFillValue = false) {
+  if (!hallSelect || !availableInput) return;
+  const capacity = getSelectedHallCapacity();
+
+  if (capacity > 0) {
+    availableInput.max = String(capacity);
+    if (capacityHint) capacityHint.textContent = `(0 – ${capacity})`;
+
+    if (
+      autoFillValue ||
+      availableInput.value === "" ||
+      Number(availableInput.value) > capacity
+    ) {
+      availableInput.value = String(capacity);
+    }
+  } else {
+    if (capacityHint) capacityHint.textContent = "";
+  }
+}
+
+hallSelect?.addEventListener("change", () => {
+  const isAddMode = formSession?.dataset?.mode === "add";
+  syncHallCapacity(isAddMode);
+});
+
+syncHallCapacity(false);
 
 formSession?.addEventListener("submit", (e) => {
   const movie = document.getElementById("ses_pelicula")?.value || "";
-  const hall = document.getElementById("ses_sala")?.value || "";
+  const hall = hallSelect?.value || "";
   const date = document.getElementById("ses_fecha")?.value || "";
   const start = document.getElementById("ses_inicio")?.value || "";
   const end = document.getElementById("ses_fin")?.value || "";
   const price = Number(document.getElementById("ses_precio")?.value || 0);
+  const availableRaw = availableInput?.value.trim() ?? "";
+  const available = Number(availableRaw);
+  const capacity = getSelectedHallCapacity();
 
   if (sessionError) sessionError.textContent = "";
 
-  if (!movie || !hall || !date || !start || !end || price <= 0) {
+  if (
+    !movie ||
+    !hall ||
+    !date ||
+    !start ||
+    !end ||
+    price <= 0 ||
+    availableRaw === ""
+  ) {
     e.preventDefault();
     if (sessionError) {
       sessionError.textContent =
         "Please fill in all session fields with valid values.";
+    }
+    return;
+  }
+
+  if (available < 0 || (capacity > 0 && available > capacity)) {
+    e.preventDefault();
+    if (sessionError) {
+      sessionError.textContent = `Available seats must be between 0 and ${capacity}.`;
     }
   }
 });
