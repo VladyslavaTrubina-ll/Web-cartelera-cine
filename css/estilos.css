@@ -3,8 +3,6 @@
 ========================================= */
 :root,
 [data-theme="dark"] {
-  --show-reset: inline-block;
-
   /* Основные цвета */
   --accent-color: #2d66f0;
   --normal-color: #82bbd7;
@@ -121,7 +119,6 @@ header {
 }
 
 header a,
-header .logo a,
 header nav a {
   color: var(--chrome-text);
   text-decoration: none;
@@ -129,7 +126,6 @@ header nav a {
 }
 
 header a:hover,
-header .logo a:hover,
 header nav a:hover {
   color: var(--chrome-accent);
 }
@@ -238,7 +234,9 @@ form#formRegistroCliente button {
   cursor: pointer;
   font-weight: bold;
   font-size: 1rem;
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .login-box button:hover,
@@ -607,7 +605,6 @@ main.pelicula {
 #info-pelicula > h2 {
   grid-column: 1;
   grid-row: 1;
-  display: var(--show-reset);
   text-align: center;
   font-size: 2.2rem;
   font-weight: 800;
@@ -712,7 +709,9 @@ div.compra h2 {
   border-radius: var(--radius-card);
   cursor: pointer;
   min-width: 160px;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .radio-wrapper label:hover {
@@ -835,7 +834,9 @@ div.compra h2 {
   text-transform: uppercase;
   letter-spacing: 1px;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 #btnPagar:hover,

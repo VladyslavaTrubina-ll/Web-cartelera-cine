@@ -1,56 +1,61 @@
-import { sesiones, entradas, compras, clientes } from "./db.js";
+const rawUser = sessionStorage.getItem("usuarioLogueado");
+let usuario = null;
 
-const usuario = JSON.parse(sessionStorage.getItem("usuarioLogueado"));
-
-let header = document.getElementById("header");
-
-let userInfo = ``;
-
-if (usuario) {
-  userInfo = `
-  <p>Hello, <span id="username">${usuario.nombre} ${usuario.apellidos}</span>!</p>
-  <button id="logout-button">Log out</button>
-    `;
+if (rawUser) {
+  try {
+    usuario = JSON.parse(rawUser);
+  } catch {
+    usuario = null;
+  }
 }
 
-header.innerHTML = `
-    <div class="logo"><a href="index.html">Cine Elorrieta</a> <button id="reset-button">Reset</button></div>
-  <div class="page-link"><a href="moviePoster.html">Movies</a></div>
-    <div class="user-info">
-        ${userInfo}
+const header = document.getElementById("header");
+
+if (header) {
+  const userInfo = usuario
+    ? `
+      <p>Hello, <span id="username">${usuario.nombre} ${usuario.apellidos}</span>!</p>
+      <button type="button" id="logout-button">Log out</button>
+    `
+    : "";
+
+  header.innerHTML = `
+    <div class="header-left">
+      <button type="button" id="theme-toggle" aria-label="Toggle theme">Dark / Light</button>
     </div>
-    `;
+    <nav class="page-link" aria-label="Primary navigation">
+      <a href="moviePoster.html">Movies</a>
+    </nav>
+    <div class="user-info">
+      ${userInfo}
+    </div>
+  `;
 
-/* Logout*/
-if (usuario) {
-  const logoutButton = document.getElementById("logout-button");
-  logoutButton.addEventListener("click", () => {
-    limpiarSesionStorage();
-    window.location.href = "index.html";
+  const themeToggle = document.getElementById("theme-toggle");
+  const rootEl = document.documentElement;
+
+  const syncThemeLabel = () => {
+    if (!themeToggle) return;
+    const isLight = rootEl.dataset.theme === "light";
+    themeToggle.textContent = isLight ? "Dark" : "Light";
+  };
+
+  if (!rootEl.dataset.theme) {
+    rootEl.dataset.theme = "dark";
+  }
+  syncThemeLabel();
+
+  themeToggle?.addEventListener("click", () => {
+    rootEl.dataset.theme = rootEl.dataset.theme === "light" ? "dark" : "light";
+    syncThemeLabel();
   });
-}
 
-const resetButton = document.getElementById("reset-button");
-resetButton.addEventListener("click", () => {
-  resetStorage();
-  console.log("LocalStorage reset to values from db.js.");
-});
-
-function limpiarSesionStorage() {
-  sessionStorage.removeItem("usuarioLogueado");
-  sessionStorage.removeItem("peliculaSeleccionada");
-}
-
-function limpiarLocalStorage() {
-  localStorage.removeItem("clientes");
-  localStorage.removeItem("sesiones");
-  localStorage.removeItem("entradas");
-  localStorage.removeItem("compras");
-}
-
-function resetStorage() {
-  localStorage.setItem("clientes", JSON.stringify(clientes));
-  localStorage.setItem("sesiones", JSON.stringify(sesiones));
-  localStorage.setItem("entradas", JSON.stringify(entradas));
-  localStorage.setItem("compras", JSON.stringify(compras));
+  if (usuario) {
+    const logoutButton = document.getElementById("logout-button");
+    logoutButton?.addEventListener("click", () => {
+      sessionStorage.removeItem("usuarioLogueado");
+      sessionStorage.removeItem("peliculaSeleccionada");
+      window.location.href = "index.html";
+    });
+  }
 }
