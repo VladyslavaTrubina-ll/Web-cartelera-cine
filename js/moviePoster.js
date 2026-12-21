@@ -1,3 +1,4 @@
+// Load movies catalog and categories from MySQL via PHP
 const listaPeliculas = document.getElementById("listaPeliculas");
 const formFilters = document.getElementById("catalogFilters");
 const searchInput = document.getElementById("searchMovie");
@@ -6,6 +7,7 @@ const resetBtn = document.getElementById("btnResetFilters");
 
 let categoriesLoaded = false;
 
+// Populate category filter select once
 function renderCategories(categories) {
   if (!categorySelect || categoriesLoaded) return;
 
@@ -19,6 +21,7 @@ function renderCategories(categories) {
   categoriesLoaded = true;
 }
 
+// Render all movies returned by the database
 function renderMovies(movies) {
   if (!listaPeliculas) return;
   listaPeliculas.innerHTML = "";
@@ -46,6 +49,7 @@ function renderMovies(movies) {
   });
 }
 
+// Fetch filtered or full catalog from BD-MySql/movies.php
 async function loadMovies() {
   const search = searchInput?.value.trim() || "";
   const category = categorySelect?.value || "0";
@@ -55,7 +59,9 @@ async function loadMovies() {
   if (category !== "0") params.set("category", category);
 
   try {
-    const res = await fetch(`BD-MySql/movies.php?${params.toString()}`);
+    const res = await fetch(`BD-MySql/movies.php?${params.toString()}`, {
+      cache: "no-store",
+    });
     const data = await res.json();
 
     if (!res.ok || !data.ok) {
