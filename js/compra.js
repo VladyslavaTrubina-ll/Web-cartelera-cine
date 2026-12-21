@@ -1,16 +1,4 @@
-import { peliculas, sesiones, salas, entradas, compras } from "./db.js";
 import { calcularPrecioYDescuento } from "./main.js";
-
-const usuario = JSON.parse(sessionStorage.getItem("usuarioLogueado"));
-if (!usuario) {
-  window.location.href = "index.html";
-}
-
-// Load sesiones, entradas y compras from localStorage if available
-// if not, use the ones from db.js
-var sesionesStorage = JSON.parse(localStorage.getItem("sesiones")) || sesiones;
-var entradasStorage = JSON.parse(localStorage.getItem("entradas")) || entradas;
-var comprasStorage = JSON.parse(localStorage.getItem("compras")) || compras;
 
 const peliculaNombre = document.getElementById("pelicula-nombre");
 const sesionFecha = document.getElementById("sesion-fecha");
@@ -25,20 +13,20 @@ const precioTotal = document.getElementById("precioTotal");
 const inputPago = document.getElementById("importe");
 const btnPagar = document.getElementById("btnPagar");
 const mensajeCompra = document.getElementById("mensajeCompra");
+const formPago = document.getElementById("form-pago");
 
-let params = new URLSearchParams(document.location.search);
-let sesionSeleccionadaId = params.get("sesion");
-let cantidad = parseInt(params.get("cantidad"));
+const params = new URLSearchParams(window.location.search);
+const sesionSeleccionadaId = Number(params.get("sesion"));
+const cantidad = parseInt(params.get("cantidad"), 10);
 
-// Validar que los parámetros existan
-if (!sesionSeleccionadaId || !cantidad) {
+if (!sesionSeleccionadaId || !cantidad || cantidad <= 0) {
   window.location.href = "moviePoster.html";
 }
 
-// Evento para manejar "Enter" en inputPago
-// preventir form submit y unfocus al hacer Enter
-inputPago.addEventListener("keydown", logKey);
-function logKey(e) {
+let precioTotalValue = 0;
+let descuento = 0;
+
+inputPago.addEventListener("keydown", (e) => {
   if (e.code === "Enter") {
     e.preventDefault();
     const valor = parseFloat(inputPago.value);
@@ -46,151 +34,113 @@ function logKey(e) {
       inputPago.blur();
     }
   }
+});
+
+formPago?.addEventListener("submit", (e) => {
+  e.preventDefault();
+});
+
+function verificarDinero() {
+  const dinero = parseFloat(inputPago.value);
+  const cambio = dinero - precioTotalValue;
+
+  if (dinero <= 0 || isNaN(dinero)) {
+    mensajeCompra.textContent = "Amount must be greater than 0";
+    mensajeCompra.style.color = "var(--red-color)";
+    btnPagar.disabled = true;
+  } else if (dinero + 0.001 < precioTotalValue) {
+    mensajeCompra.textContent = `You are short by ${(-cambio).toFixed(2)} euros`;
+    mensajeCompra.style.color = "var(--red-color)";
+    btnPagar.disabled = true;
+  } else {
+    mensajeCompra.textContent = `Your change is ${Math.max(0, cambio).toFixed(2)} euros`;
+    mensajeCompra.style.color = "var(--green-color)";
+    btnPagar.disabled = false;
+  }
 }
-
-/*Mostrar información sobre la compra */
-
-var sesion = sesionesStorage.find((s) => s.idSesion == sesionSeleccionadaId);
-
-// Si no se encuentra la sesión, puede ser que el localStorage esté desactualizado.
-if (!sesion) {
-  // Re-sincronizar con la base de datos en memoria (db.js)
-  sesionesStorage = sesiones;
-  localStorage.setItem("sesiones", JSON.stringify(sesionesStorage));
-  sesion = sesionesStorage.find((s) => s.idSesion == sesionSeleccionadaId);
-}
-
-// Validar que la sesión exista
-if (!sesion) {
-  // alert("Error: Sesión no encontrada");
-  window.location.href = "moviePoster.html";
-}
-
-const peliculaSeleccionada = peliculas.find(
-  (p) => p.idPelicula == sesion.idPelicula,
-);
-peliculaNombre.textContent = peliculaSeleccionada.titulo;
-
-sesionFecha.textContent = sesion.fecha;
-sesionHoraInicio.textContent = sesion.horaInicio;
-sesionHoraFinal.textContent = sesion.horaFin;
-
-const salaNombre = salas.find((s) => s.idSala == sesion.idSala).nombre;
-sesionSala.textContent = salaNombre;
-
-// Info entrada
-
-precioUnitario.textContent = sesion.precio.toFixed(2) + "€";
-
-cantidadEntradas.textContent = cantidad;
-
-const { precio: precioTotalValue, descuentoCalculado: descuento } =
-  calcularPrecioYDescuento(cantidad, sesion.precio);
-descuentoAplicado.textContent = (descuento * 100).toFixed(0) + "%";
-
-precioTotal.textContent = precioTotalValue.toFixed(2) + "€";
-
-// Pago
-let cambio = 0.0;
 
 inputPago.addEventListener("change", verificarDinero);
 inputPago.addEventListener("input", verificarDinero);
 
-function verificarDinero() {
-  const dinero = parseFloat(inputPago.value);
-  cambio = dinero - precioTotalValue;
-  if (dinero <= 0 || isNaN(dinero)) {
-    mensajeCompra.textContent = "Amount must be greater than 0";
-    mensajeCompra.style.color = "red";
-    btnPagar.disabled = true;
-  } else if (dinero < precioTotalValue) {
-    mensajeCompra.textContent =
-      "You are short by " + (-cambio).toFixed(2) + " euros";
-    mensajeCompra.style.color = "red";
-    btnPagar.disabled = true;
-  } else {
-    mensajeCompra.textContent =
-      "Your change is " + cambio.toFixed(2) + " euros";
-    mensajeCompra.style.color = "green";
+async function initCompra() {
+  try {
+    const res = await fetch(
+      `BD-MySql/session_detail.php?sesion=${encodeURIComponent(sesionSeleccionadaId)}`,
+    );
+
+    if (res.status === 401) {
+      window.location.href = "index.html";
+      return;
+    }
+
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      window.location.href = "moviePoster.html";
+      return;
+    }
+
+    const sesion = data.sesion;
+    const disponibles =
+      Number(sesion.numero_sillas) - Number(sesion.espectadores);
+    if (cantidad > disponibles) {
+      window.location.href = `pelicula.html?id=${sesion.id_pelicula}`;
+      return;
+    }
+
+    const precioSesion = Number(sesion.precio);
+
+    peliculaNombre.textContent = sesion.pelicula_titulo;
+    sesionFecha.textContent = sesion.fecha;
+    sesionHoraInicio.textContent = sesion.hora_inicio;
+    sesionHoraFinal.textContent = sesion.hora_fin;
+    sesionSala.textContent = sesion.sala_nombre;
+    precioUnitario.textContent = `${precioSesion.toFixed(2)}€`;
+    cantidadEntradas.textContent = cantidad;
+
+    const resultado = calcularPrecioYDescuento(cantidad, precioSesion);
+    precioTotalValue = resultado.precio;
+    descuento = resultado.descuentoCalculado;
+
+    descuentoAplicado.textContent = `${(descuento * 100).toFixed(0)}%`;
+    precioTotal.textContent = `${precioTotalValue.toFixed(2)}€`;
+  } catch {
+    mensajeCompra.textContent = "Server connection error";
+    mensajeCompra.style.color = "var(--red-color)";
+  }
+}
+
+btnPagar.addEventListener("click", async () => {
+  const importePagado = parseFloat(inputPago.value);
+  if (isNaN(importePagado) || importePagado + 0.001 < precioTotalValue) return;
+
+  btnPagar.disabled = true;
+
+  try {
+    const res = await fetch("BD-MySql/purchase.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id_sesion: sesionSeleccionadaId,
+        cantidad,
+        importe_pagado: importePagado,
+        descuento_aplicado: descuento,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      mensajeCompra.textContent = data.error || "Purchase failed";
+      mensajeCompra.style.color = "var(--red-color)";
+      btnPagar.disabled = false;
+      return;
+    }
+
+    window.location.href = `factura.html?idCompra=${encodeURIComponent(data.id_compra)}`;
+  } catch {
+    mensajeCompra.textContent = "Server connection error";
+    mensajeCompra.style.color = "var(--red-color)";
     btnPagar.disabled = false;
   }
-
-  inputCambio.setAttribute("value", cambio.toFixed(2));
-}
-
-const formPago = document.getElementById("form-pago");
-
-const inputCambio = document.createElement("input");
-inputCambio.setAttribute("name", "cambio");
-inputCambio.setAttribute("type", "hidden");
-formPago.appendChild(inputCambio);
-
-const inputCompraId = document.createElement("input");
-inputCompraId.setAttribute("name", "idCompra");
-inputCompraId.setAttribute("type", "hidden");
-formPago.appendChild(inputCompraId);
-
-// Evento de compra
-document.getElementById("btnPagar").addEventListener("click", () => {
-  // actualizar espectadores en DB
-  sesion.espectadores += cantidad;
-  localStorage.setItem("sesiones", JSON.stringify(sesionesStorage));
-  //guardar entradas en db
-  const entradasIds = guardarEntradas();
-
-  //guardar factura (compra)
-  const compraId = guardarCompra(entradasIds);
-
-  // guardar idCompra -> anadir a payload de POST
-  inputCompraId.setAttribute("value", compraId);
-  console.log("Compra realizada:", compraId);
-
-  formPago.submit();
 });
 
-function guardarEntradas() {
-  // Crear entrada
-  const precioEntrada = (precioTotalValue / cantidad).toFixed(2);
-
-  let entradasIds = [];
-
-  for (let i = 0; i < cantidad; i++) {
-    const idEntrada = entradasStorage.length + 1;
-
-    const nuevaEntrada = {
-      idEntrada: idEntrada,
-      idSesion: sesion.idSesion,
-      idCliente: usuario.idCliente,
-      precioEntrada: parseFloat(precioEntrada),
-    };
-
-    entradasStorage.push(nuevaEntrada);
-    entradasIds.push(idEntrada);
-
-    localStorage.setItem("entradas", JSON.stringify(entradasStorage));
-  }
-
-  console.log(entradasStorage);
-  return entradasIds;
-}
-
-function guardarCompra(entradasIds) {
-  // Crear compra
-  const idCompra = comprasStorage.length + 1;
-
-  // Crear compra
-  const nuevaCompra = {
-    idCompra: idCompra,
-    entradas: entradasIds,
-    idCliente: usuario.idCliente,
-    fecha: new Date().toISOString().split("T")[0],
-    hora: new Date().toLocaleTimeString(),
-    precioTotal: precioTotalValue,
-    descuentoAplicado: descuento,
-  };
-
-  comprasStorage.push(nuevaCompra);
-  localStorage.setItem("compras", JSON.stringify(comprasStorage));
-
-  return idCompra;
-}
+initCompra();

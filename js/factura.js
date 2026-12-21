@@ -1,48 +1,9 @@
-import { peliculas, sesiones, salas, entradas, compras } from "./db.js";
+const params = new URLSearchParams(window.location.search);
+const idCompra = Number(params.get("idCompra"));
 
-const usuario = JSON.parse(sessionStorage.getItem("usuarioLogueado"));
-if (!usuario) {
-  window.location.href = "index.html";
-}
-
-// Load compras, sesiones y entradas from localStorage if available
-// if not, use the ones from db.js
-var comprasStorage = JSON.parse(localStorage.getItem("compras")) || compras;
-var sesionesStorage = JSON.parse(localStorage.getItem("sesiones")) || sesiones;
-var entradasStorage = JSON.parse(localStorage.getItem("entradas")) || entradas;
-
-let params = new URLSearchParams(document.location.search);
-let idCompra = params.get("idCompra");
-
-// Validar que el parámetro exista
 if (!idCompra) {
   window.location.href = "moviePoster.html";
 }
-
-var compra = comprasStorage.find((c) => c.idCompra == idCompra);
-if (
-  !compra ||
-  !Array.isArray(compra.entradas) ||
-  compra.entradas.length === 0
-) {
-  window.location.href = "moviePoster.html";
-}
-
-const primeraEntrada = entradasStorage.find((e) =>
-  compra.entradas.includes(e.idEntrada),
-);
-if (!primeraEntrada) {
-  window.location.href = "moviePoster.html";
-}
-
-const sesion = sesionesStorage.find(
-  (s) => s.idSesion == primeraEntrada.idSesion,
-);
-if (!sesion) {
-  window.location.href = "moviePoster.html";
-}
-const pelicula = peliculas.find((p) => p.idPelicula == sesion?.idPelicula);
-const sala = salas.find((s) => s.idSala == sesion?.idSala);
 
 const peliculaNombre = document.getElementById("factura-pelicula-nombre");
 const sesionFecha = document.getElementById("factura-fecha");
@@ -54,53 +15,64 @@ const cantidadEntradas = document.getElementById("factura-cantidadEntradas");
 const descuentoAplicado = document.getElementById("factura-descuentoAplicado");
 const precioTotal = document.getElementById("factura-precioTotal");
 const nomApellidosCliente = document.getElementById("user-nomAp");
-
-nomApellidosCliente.textContent = `${usuario.nombre} ${usuario.apellidos}`;
-
-console.log(compra);
-
-const cantidadEntradasCompra = compra.entradas.length;
-const precioUnitarioCompra = (
-  compra.precioTotal / cantidadEntradasCompra
-).toFixed(2);
-
-nomApellidosCliente.textContent = `${usuario.nombre} ${usuario.apellidos}`;
-peliculaNombre.textContent = pelicula?.titulo;
-sesionFecha.textContent = sesion?.fecha;
-sesionHoraInicio.textContent = sesion?.horaInicio;
-sesionHoraFinal.textContent = sesion?.horaFin;
-sesionSala.textContent = sala?.nombre;
-precioUnitario.textContent = precioUnitarioCompra + "€";
-cantidadEntradas.textContent = cantidadEntradasCompra;
-descuentoAplicado.textContent =
-  (compra.descuentoAplicado * 100).toFixed(0) + "%";
-precioTotal.textContent = compra.precioTotal.toFixed(2) + "€";
-
-//gvargar cillas compradas
+const ticketPeliculaQr = document.getElementById("ticket-pelicula-qr");
 const entradasLista = document.getElementById("factura-entradas-lista");
-
-if (entradasLista && compra?.entradas?.length) {
-  entradasLista.innerHTML = "";
-  compra.entradas.forEach((idEntrada) => {
-    const entrada = entradasStorage.find((e) => e.idEntrada == idEntrada);
-    if (!entrada) return;
-    const li = document.createElement("li");
-    const precio = entrada.precioEntrada ?? precioUnitarioCompra;
-    li.textContent = `Ticket #${entrada.idEntrada} — Seat: ${entrada.numSilla ?? "-"} — Price: ${Number(precio).toFixed(2)}€`;
-    entradasLista.appendChild(li);
-  });
-}
-// ...existing code...
-
-// Botón volver a películas
 const btnVolver = document.getElementById("btnVolver");
-if (btnVolver) {
-  btnVolver.addEventListener("click", () => {
+
+async function initFactura() {
+  try {
+    const res = await fetch(
+      `BD-MySql/invoice.php?idCompra=${encodeURIComponent(idCompra)}`,
+    );
+
+    if (res.status === 401) {
+      window.location.href = "index.html";
+      return;
+    }
+
+    const data = await res.json();
+    if (!res.ok || !data.ok || !data.entradas?.length) {
+      window.location.href = "moviePoster.html";
+      return;
+    }
+
+    const compra = data.compra;
+    const entradas = data.entradas;
+    const primera = entradas[0];
+    const cantidad = entradas.length;
+    const total = Number(compra.precio_total);
+    const unitario = total / cantidad;
+
+    nomApellidosCliente.textContent = `${compra.nombre} ${compra.apellidos}`;
+    peliculaNombre.textContent = primera.pelicula_titulo;
+    sesionFecha.textContent = primera.sesion_fecha;
+    sesionHoraInicio.textContent = primera.hora_inicio;
+    sesionHoraFinal.textContent = primera.hora_fin;
+    sesionSala.textContent = primera.sala_nombre;
+    precioUnitario.textContent = `${unitario.toFixed(2)}€`;
+    cantidadEntradas.textContent = cantidad;
+    descuentoAplicado.textContent = `${(Number(compra.descuento_aplicado) * 100).toFixed(0)}%`;
+    precioTotal.textContent = `${total.toFixed(2)}€`;
+
+    if (ticketPeliculaQr) {
+      ticketPeliculaQr.textContent = primera.pelicula_titulo;
+    }
+
+    if (entradasLista) {
+      entradasLista.innerHTML = "";
+      entradas.forEach((entrada) => {
+        const li = document.createElement("li");
+        li.textContent = `Ticket #${entrada.id_entrada} — Price: ${Number(entrada.precio_entrada).toFixed(2)}€`;
+        entradasLista.appendChild(li);
+      });
+    }
+  } catch {
     window.location.href = "moviePoster.html";
-  });
+  }
 }
 
-setTimeout(() => {
-  sessionStorage.removeItem("usuarioLogueado");
-  window.location.href = "index.html";
-}, 1000000);
+btnVolver?.addEventListener("click", () => {
+  window.location.href = "moviePoster.html";
+});
+
+initFactura();

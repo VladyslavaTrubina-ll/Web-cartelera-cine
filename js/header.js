@@ -1,14 +1,3 @@
-const rawUser = sessionStorage.getItem("usuarioLogueado");
-let usuario = null;
-
-if (rawUser) {
-  try {
-    usuario = JSON.parse(rawUser);
-  } catch {
-    usuario = null;
-  }
-}
-
 const MOON_ICON = `
   <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 17.316 21" aria-hidden="true">
     <path d="M-29.442 163.484c1.315-.202 3.045-.949 4.384-1.892.487-.343.658-.652.562-1.02-.119-.454-.36-.526-1.754-.526-3.05 0-6.269-2.21-7.593-5.213-.848-1.923-.792-4.766.13-6.679.67-1.39 2.375-3.248 3.867-4.214.568-.368.607-.481.297-.855-.868-1.046-5.447-.209-7.832 1.432-5.884 4.049-5.872 13.21.024 17.245 2.268 1.553 5.063 2.16 7.915 1.722m-5.33-1.902c-2.781-1.036-5.094-3.946-5.58-7.023-.266-1.68.07-3.968.79-5.38 1.195-2.34 3.936-4.514 6.385-5.063l.75-.168-1.05 1.263c-1.404 1.689-1.812 2.562-2.176 4.65-.752 4.317 1.306 8.551 5.07 10.432.888.444 1.826.807 2.084.807.259 0 .54.113.625.251.137.222-.306.389-2.364.892-.854.209-3.059-.113-4.533-.661" transform="translate(41.786 -142.623)" />
@@ -21,9 +10,50 @@ const SUN_ICON = `
   </svg>
 `;
 
-const header = document.getElementById("header");
+async function initHeader() {
+  const header = document.getElementById("header");
+  const rootEl = document.documentElement;
 
-if (header) {
+  let usuario = null;
+  let tema = "dark";
+
+  try {
+    const res = await fetch("BD-MySql/me.php");
+    const data = await res.json();
+    if (data.ok) {
+      usuario = data.user;
+      tema = data.tema || "dark";
+    }
+  } catch {
+    tema = "dark";
+  }
+
+  rootEl.dataset.theme = tema;
+
+  // Защита страниц каталога и покупки от неавторизованных гостей
+  const page = window.location.pathname.split("/").pop() || "index.html";
+  const publicPages = ["index.html", "registration.html", ""];
+  if (!usuario && !publicPages.includes(page)) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  if (usuario) {
+    sessionStorage.setItem(
+      "usuarioLogueado",
+      JSON.stringify({ ...usuario, idCliente: usuario.id_cliente }),
+    );
+  } else {
+    sessionStorage.removeItem("usuarioLogueado");
+  }
+
+  if (!header) return;
+
+  const adminLink =
+    usuario && usuario.rol === "admin"
+      ? `<a href="admin.php" class="admin-link">Admin</a>`
+      : "";
+
   const userInfo = usuario
     ? `
       <p>Hello, <span id="username">${usuario.nombre} ${usuario.apellidos}</span>!</p>
@@ -37,6 +67,7 @@ if (header) {
     </div>
     <nav class="page-link" aria-label="Primary navigation">
       <a href="moviePoster.html">Movies</a>
+      ${adminLink}
     </nav>
     <div class="user-info">
       ${userInfo}
@@ -44,8 +75,6 @@ if (header) {
   `;
 
   const themeToggle = document.getElementById("theme-toggle");
-  const rootEl = document.documentElement;
-
   const syncThemeIcon = () => {
     if (!themeToggle) return;
     const isLight = rootEl.dataset.theme === "light";
@@ -55,22 +84,33 @@ if (header) {
       : "Switch to light theme";
   };
 
-  if (!rootEl.dataset.theme) {
-    rootEl.dataset.theme = "dark";
-  }
   syncThemeIcon();
 
-  themeToggle?.addEventListener("click", () => {
-    rootEl.dataset.theme = rootEl.dataset.theme === "light" ? "dark" : "light";
+  themeToggle?.addEventListener("click", async () => {
+    const nextTheme = rootEl.dataset.theme === "light" ? "dark" : "light";
+    rootEl.dataset.theme = nextTheme;
     syncThemeIcon();
+
+    try {
+      await fetch("BD-MySql/theme.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tema: nextTheme }),
+      });
+    } catch {
+      // Если сеть недоступна, тема останется на текущей странице
+    }
   });
 
   if (usuario) {
     const logoutButton = document.getElementById("logout-button");
-    logoutButton?.addEventListener("click", () => {
+    logoutButton?.addEventListener("click", async () => {
+      await fetch("BD-MySql/logout.php", { method: "POST" });
       sessionStorage.removeItem("usuarioLogueado");
       sessionStorage.removeItem("peliculaSeleccionada");
       window.location.href = "index.html";
     });
   }
 }
+
+initHeader();

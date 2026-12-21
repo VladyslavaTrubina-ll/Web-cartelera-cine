@@ -1,91 +1,62 @@
-// --------------------------------------
-// FORMULARIO: Registrar nuevo cliente
-// --------------------------------------
-
-import { clientes } from "./db.js";
-
-var clientesStorage = JSON.parse(localStorage.getItem("clientes")) || clientes;
-
 const form = document.getElementById("formRegistroCliente");
 const mensaje = document.getElementById("mensaje");
 
-console.log("form:", form);
+form?.addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-if (form) {
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  const dni = document.getElementById("dni").value.trim().toUpperCase();
+  const nombre = document.getElementById("nombre").value.trim();
+  const apellidos = document.getElementById("apellidos").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
 
-    // Obtener valores del formulario
-    const dni = document.getElementById("dni").value;
-    const nombre = document.getElementById("nombre").value;
-    const apellidos = document.getElementById("apellidos").value;
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+  if (mensaje) {
+    mensaje.textContent = "";
+    mensaje.style.color = "var(--red-color)";
+  }
 
-    // --------------------------------------
-    // VALIDACIONES: DNI y EMAIL ÚNICOS
-    // --------------------------------------
-
-    // Validar DNI repetido
-    const dniExiste = clientesStorage.some((c) => c.dni === dni);
-    if (dniExiste) {
+  // Клиентская валидация (для курсовой)
+  if (!/^[0-9]{8}[A-Z]$/.test(dni)) {
+    if (mensaje)
       mensaje.textContent =
-        "DNI is already registered. Redirecting to login...";
-      mensaje.style.color = "red";
+        "DNI must have 8 digits and 1 letter (e.g. 12345678A)";
+    return;
+  }
 
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 2000);
+  if (nombre.length < 2 || apellidos.length < 2) {
+    if (mensaje) mensaje.textContent = "Enter valid first and last name";
+    return;
+  }
 
+  if (password.length < 4) {
+    if (mensaje) mensaje.textContent = "Password must be at least 4 characters";
+    return;
+  }
+
+  try {
+    const res = await fetch("BD-MySql/register.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dni, nombre, apellidos, email, password }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      if (mensaje) mensaje.textContent = data.error || "Registration failed";
       return;
     }
 
-    // Validar email repetido
-    const emailExiste = clientesStorage.some((c) => c.email === email);
-    if (emailExiste) {
-      mensaje.textContent =
-        "Email is already registered. Redirecting to login...";
-      mensaje.style.color = "red";
-
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 2000);
-
-      return;
+    if (mensaje) {
+      mensaje.style.color = "var(--green-color)";
+      mensaje.textContent = "Registration successful! Redirecting to login...";
     }
 
-    // --------------------------------------
-    // CREAR NUEVO CLIENTE
-    // --------------------------------------
-
-    const nuevoCliente = {
-      idCliente: clientesStorage.length + 1,
-      dni,
-      nombre,
-      apellidos,
-      email,
-      password,
-    };
-
-    clientesStorage.push(nuevoCliente);
-
-    // Guardar en localStorage
-    localStorage.setItem("clientes", JSON.stringify(clientesStorage));
-
-    mensaje.textContent =
-      "Customer registered successfully. Redirecting to login...";
-    mensaje.style.color = "green";
-
-    console.log("Cliente añadido:", nuevoCliente);
-    console.log("Lista actualizada de clientes:", clientesStorage);
-
-    // Limpiar formulario
     form.reset();
-
-    // Redirección al login
     setTimeout(() => {
-      console.log("Redirecting now...");
       window.location.href = "index.html";
-    }, 2000);
-  });
-}
+    }, 1000);
+  } catch {
+    if (mensaje) mensaje.textContent = "Server connection error";
+  }
+});

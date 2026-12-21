@@ -1,39 +1,90 @@
-import { peliculas } from "./db.js";
+const listaPeliculas = document.getElementById("listaPeliculas");
+const formFilters = document.getElementById("catalogFilters");
+const searchInput = document.getElementById("searchMovie");
+const categorySelect = document.getElementById("filterCategory");
+const resetBtn = document.getElementById("btnResetFilters");
 
-sessionStorage.removeItem("peliculaSeleccionada");
-//Esto verifica que alguien entra a moviePoster.html sin login
-const usuario = JSON.parse(sessionStorage.getItem("usuarioLogueado"));
+let categoriesLoaded = false;
 
-if (!usuario) {
-  window.location.href = "index.html";
+function renderCategories(categories) {
+  if (!categorySelect || categoriesLoaded) return;
+
+  categories.forEach((cat) => {
+    const option = document.createElement("option");
+    option.value = cat.id_categoria;
+    option.textContent = cat.nombre;
+    categorySelect.appendChild(option);
+  });
+
+  categoriesLoaded = true;
 }
 
-// Contenedor donde se mostrarán las películas
-const listaPeliculas = document.getElementById("listaPeliculas");
+function renderMovies(movies) {
+  if (!listaPeliculas) return;
+  listaPeliculas.innerHTML = "";
 
-// Mostrar todas las películas
-peliculas.forEach((pelicula) => {
-  const card = document.createElement("div");
-  card.classList.add("pelicula-card");
-
-  card.innerHTML = `
-    <img src="${pelicula.foto}" alt="${pelicula.titulo}" class="poster" data-id="${pelicula.idPelicula}" style="cursor: pointer;">
-     <h3>${pelicula.titulo}</h3>
-      <p>${pelicula.genero}</p>`;
-
-  // Agregar atributo data-id para identificar la película
-  listaPeliculas.appendChild(card);
-});
-
-// Detectar clic en "Ver detalles"
-listaPeliculas.addEventListener("click", (e) => {
-  if (e.target.tagName === "IMG") {
-    const id = e.target.getAttribute("data-id");
-
-    // Guardar la película seleccionada
-    sessionStorage.setItem("peliculaSeleccionada", id);
-
-    // Ir a la página de detalles
-    window.location.href = "pelicula.html";
+  if (!movies.length) {
+    listaPeliculas.innerHTML = `<p class="catalog-empty">No movies found</p>`;
+    return;
   }
+
+  movies.forEach((movie) => {
+    const card = document.createElement("div");
+    card.className = "pelicula-card";
+    card.innerHTML = `
+      <img class="poster" src="${movie.foto}" alt="${movie.titulo}" />
+      <h3>${movie.titulo}</h3>
+      <p>${movie.genero}</p>
+    `;
+
+    card.addEventListener("click", () => {
+      sessionStorage.setItem("peliculaSeleccionada", String(movie.id_pelicula));
+      window.location.href = `pelicula.html?id=${movie.id_pelicula}`;
+    });
+
+    listaPeliculas.appendChild(card);
+  });
+}
+
+async function loadMovies() {
+  const search = searchInput?.value.trim() || "";
+  const category = categorySelect?.value || "0";
+
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (category !== "0") params.set("category", category);
+
+  try {
+    const res = await fetch(`BD-MySql/movies.php?${params.toString()}`);
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      if (listaPeliculas) {
+        listaPeliculas.innerHTML = `<p class="catalog-empty">Error loading catalog</p>`;
+      }
+      return;
+    }
+
+    renderCategories(data.categories || []);
+    renderMovies(data.movies || []);
+  } catch {
+    if (listaPeliculas) {
+      listaPeliculas.innerHTML = `<p class="catalog-empty">Server connection error</p>`;
+    }
+  }
+}
+
+formFilters?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  loadMovies();
 });
+
+categorySelect?.addEventListener("change", loadMovies);
+
+resetBtn?.addEventListener("click", () => {
+  if (searchInput) searchInput.value = "";
+  if (categorySelect) categorySelect.value = "0";
+  loadMovies();
+});
+
+loadMovies();
