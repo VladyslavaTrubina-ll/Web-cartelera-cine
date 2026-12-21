@@ -9,13 +9,13 @@ if (empty($_SESSION["user"]) || ($_SESSION["user"]["rol"] ?? "") !== "admin") {
 
 require_once __DIR__ . "/BD-MySql/db.php";
 
-// Helper function to safely escape HTML output
+// Escape HTML output safely
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, "UTF-8");
 }
 
-// Helper function to store flash messages and redirect (PRG pattern)
+// Store flash notification and redirect (PRG pattern)
 function redirectWithMessage(string $tab, string $type, string $text, array $extraParams = []): void
 {
     $_SESSION["admin_flash"] = ["type" => $type, "text" => $text];
@@ -32,7 +32,6 @@ function normalizePosterPath(string $rawPath): string
         return "";
     }
 
-    // Keep relative img/... path if a full path was provided
     $imgPos = stripos($path, "/img/");
     if ($imgPos !== false) {
         $path = substr($path, $imgPos + 1);
@@ -56,11 +55,11 @@ function normalizePosterPath(string $rawPath): string
     return $path;
 }
 
-// Handle poster upload or fallback normalized text path
-function handlePosterUpload(string $fallbackPath = "", string $unchangedPath = ""): string
+// Handle poster upload or fallback selected path from img/
+function handlePosterUpload(string $fallbackPath = ""): string
 {
     if (!isset($_FILES["foto_file"]) || $_FILES["foto_file"]["error"] === UPLOAD_ERR_NO_FILE) {
-       return normalizePosterPath($fallbackPath);
+        return normalizePosterPath($fallbackPath);
     }
 
     if ($_FILES["foto_file"]["error"] !== UPLOAD_ERR_OK) {
@@ -180,15 +179,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $precio = (float) ($_POST["precio"] ?? 0);
             $sinopsis = trim($_POST["sinopsis"] ?? "");
             $syncSessionsPrice = isset($_POST["sync_sessions_price"]);
-
-            // Fetch current saved poster path before normalization
-            $stmtPrev = $conn->prepare("SELECT foto FROM peliculas WHERE id_pelicula = ?");
-            $stmtPrev->bind_param("i", $id);
-            $stmtPrev->execute();
-            $prevRow = $stmtPrev->get_result()->fetch_assoc();
-            $currentFoto = $prevRow["foto"] ?? "";
-
-            $foto = handlePosterUpload($_POST["foto"] ?? "", $currentFoto);
+            $foto = handlePosterUpload($_POST["foto"] ?? "");
 
             if ($id <= 0 || $titulo === "" || $idCategoria <= 0 || $duracion <= 0 || $precio <= 0 || $foto === "" || $sinopsis === "") {
                 redirectWithMessage("movies", "error", "Please fill in all movie fields correctly.");
@@ -376,7 +367,7 @@ if (!in_array($activeTab, $allowedTabs, true)) {
 $flash = $_SESSION["admin_flash"] ?? null;
 unset($_SESSION["admin_flash"]);
 
-// Scan img/ folder to suggest existing poster files
+// Scan img/ folder to list all available poster files
 $availablePosters = [];
 $imgDir = __DIR__ . "/img";
 if (is_dir($imgDir)) {
@@ -650,12 +641,8 @@ $currentTheme = $_SESSION["user"]["tema"] ?? "dark";
                 <input type="number" id="mov_precio" name="precio" required min="0.50" step="0.01" value="<?= e($editMovie["precio"] ?? "") ?>" />
               </div>
 
-              <div class="admin-field">
-                <label for="mov_foto">Poster path (choose from img/ or type filename):</label>
-                <input type="text" id="mov_foto" name="foto" list="existingPosters" placeholder="img/example.jpg" value="<?= e($editMovie["foto"] ?? "") ?>" />
-                <datalist id="existingPosters">
-                  <?php
-              $selectedPoster = $editMovie["foto"] ?? "";
+              <?php
+              $selectedPoster = trim(str_replace("\\", "/", $editMovie["foto"] ?? ""));
               if ($selectedPoster !== "" && !str_contains($selectedPoster, "/")) {
                   $selectedPoster = "img/" . $selectedPoster;
               }
@@ -671,10 +658,6 @@ $currentTheme = $_SESSION["user"]["tema"] ?? "dark";
                   <?php endforeach; ?>
                 </select>
               </div>
-                </datalist>
-              </div>
-
-              
 
               <div class="admin-field">
                 <label for="mov_foto_file">Or upload poster image:</label>
@@ -723,9 +706,15 @@ $currentTheme = $_SESSION["user"]["tema"] ?? "dark";
               </thead>
               <tbody>
                 <?php foreach ($movies as $movie): ?>
+                  <?php
+                  $thumbSrc = trim(str_replace("\\", "/", $movie["foto"] ?? ""));
+                  if ($thumbSrc !== "" && !str_contains($thumbSrc, "/") && !str_starts_with($thumbSrc, "http")) {
+                      $thumbSrc = "img/" . $thumbSrc;
+                  }
+                  ?>
                   <tr>
                     <td><?= e($movie["id_pelicula"]) ?></td>
-                    <td><img src="<?= e($movie["foto"]) ?>" alt="<?= e($movie["titulo"]) ?>" class="admin-thumb" /></td>
+                    <td><img src="<?= e($thumbSrc) ?>" alt="<?= e($movie["titulo"]) ?>" class="admin-thumb" /></td>
                     <td><?= e($movie["titulo"]) ?></td>
                     <td><?= e($movie["categoria_nombre"]) ?></td>
                     <td><?= e($movie["duracion"]) ?> min</td>
@@ -869,29 +858,35 @@ $currentTheme = $_SESSION["user"]["tema"] ?? "dark";
                 </tr>
               </thead>
               <tbody>
-                <?php foreach ($sessions as $ses): ?>
-                  <?php $available = max(0, (int) $ses["numero_sillas"] - (int) $ses["espectadores"]); ?>
+                <?php if (empty($sessions)): ?>
                   <tr>
-                    <td><?= e($ses["id_sesion"]) ?></td>
-                    <td><?= e($ses["pelicula_titulo"]) ?></td>
-                    <td><?= e($ses["sala_nombre"]) ?></td>
-                    <td><?= e($ses["fecha"]) ?></td>
-                    <td><?= e($ses["hora_inicio"]) ?> – <?= e($ses["hora_fin"]) ?></td>
-                    <td><?= e(number_format((float)$ses["precio"], 2)) ?> €</td>
-                    <td><?= e($available) ?></td>
-                    <td>
-                      <div class="admin-actions-wrap">
-                        <a href="admin.php?tab=sessions&edit_session=<?= e($ses["id_sesion"]) ?><?= $filterMovieId > 0 ? "&filter_movie=" . e($filterMovieId) : "" ?>" class="btn-edit">Edit</a>
-                        <form method="post" action="admin.php?tab=sessions" class="inline-delete-form">
-                          <input type="hidden" name="action" value="delete_session" />
-                          <input type="hidden" name="id_sesion" value="<?= e($ses["id_sesion"]) ?>" />
-                          <input type="hidden" name="return_filter_movie" value="<?= e($filterMovieId) ?>" />
-                          <button type="submit" class="btn-delete" data-confirm="Delete session #<?= e($ses["id_sesion"]) ?>?">Delete</button>
-                        </form>
-                      </div>
-                    </td>
+                    <td colspan="8">No sessions found.</td>
                   </tr>
-                <?php endforeach; ?>
+                <?php else: ?>
+                  <?php foreach ($sessions as $ses): ?>
+                    <?php $available = max(0, (int) $ses["numero_sillas"] - (int) $ses["espectadores"]); ?>
+                    <tr>
+                      <td><?= e($ses["id_sesion"]) ?></td>
+                      <td><?= e($ses["pelicula_titulo"]) ?></td>
+                      <td><?= e($ses["sala_nombre"]) ?></td>
+                      <td><?= e($ses["fecha"]) ?></td>
+                      <td><?= e($ses["hora_inicio"]) ?> – <?= e($ses["hora_fin"]) ?></td>
+                      <td><?= e(number_format((float)$ses["precio"], 2)) ?> €</td>
+                      <td><?= e($available) ?></td>
+                      <td>
+                        <div class="admin-actions-wrap">
+                          <a href="admin.php?tab=sessions&edit_session=<?= e($ses["id_sesion"]) ?><?= $filterMovieId > 0 ? "&filter_movie=" . e($filterMovieId) : "" ?>" class="btn-edit">Edit</a>
+                          <form method="post" action="admin.php?tab=sessions" class="inline-delete-form">
+                            <input type="hidden" name="action" value="delete_session" />
+                            <input type="hidden" name="id_sesion" value="<?= e($ses["id_sesion"]) ?>" />
+                            <input type="hidden" name="return_filter_movie" value="<?= e($filterMovieId) ?>" />
+                            <button type="submit" class="btn-delete" data-confirm="Delete session #<?= e($ses["id_sesion"]) ?>?">Delete</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
               </tbody>
             </table>
           </div>
