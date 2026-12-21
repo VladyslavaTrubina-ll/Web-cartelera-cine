@@ -20,6 +20,7 @@ let sesionesPelicula = [];
 let sesionSeleccionadaId = 0;
 let sesionSeleccionada = null;
 
+// Prevent Enter from submitting the form prematurely
 inputCantidad.addEventListener("keydown", (e) => {
   if (e.code === "Enter") {
     e.preventDefault();
@@ -29,6 +30,7 @@ inputCantidad.addEventListener("keydown", (e) => {
   }
 });
 
+// Reset session selection and ticket fields
 function limpiar() {
   selectSesion.innerHTML = "<p>Select a date first</p>";
   inputCantidad.value = 0;
@@ -40,10 +42,15 @@ function limpiar() {
   sesionSeleccionada = null;
 }
 
+// Calculate remaining seats for a session
 function sillasDisponibles(sesion) {
-  return Number(sesion.numero_sillas) - Number(sesion.espectadores);
+  return Math.max(
+    0,
+    Number(sesion.numero_sillas) - Number(sesion.espectadores),
+  );
 }
 
+// Validate requested ticket quantity
 function verificarCantidad(cantidad, maximo) {
   if (cantidad <= 0 || isNaN(cantidad)) {
     mensajeError.textContent = "Quantity must be greater than 0";
@@ -57,6 +64,7 @@ function verificarCantidad(cantidad, maximo) {
   return true;
 }
 
+// Recalculate total price and discount
 function actualizarPrecio() {
   if (!sesionSeleccionada) return;
 
@@ -82,6 +90,7 @@ function actualizarPrecio() {
   }
 }
 
+// Handle session radio selection
 function setSesion(event) {
   sesionSeleccionadaId = Number(event.target.value);
   sesionSeleccionada = sesionesPelicula.find(
@@ -94,6 +103,7 @@ function setSesion(event) {
   actualizarPrecio();
 }
 
+// Render sessions available for the selected date
 function actualizarSesiones(fechaSeleccionada) {
   selectSesion.innerHTML = "";
 
@@ -128,12 +138,14 @@ function actualizarSesiones(fechaSeleccionada) {
   });
 }
 
+// Load movie details and sessions from MySQL without cache
 async function initPelicula() {
   limpiar();
 
   try {
     const res = await fetch(
       `BD-MySql/movie_detail.php?id=${encodeURIComponent(id)}`,
+      { cache: "no-store" },
     );
     const data = await res.json();
 
@@ -145,9 +157,16 @@ async function initPelicula() {
     const pelicula = data.pelicula;
     sesionesPelicula = data.sesiones || [];
 
+    // Ensure poster path points to img/
+    const rawFoto = (pelicula.foto || "").trim().replace(/\\/g, "/");
+    const fotoSrc =
+      rawFoto && !rawFoto.includes("/") && !rawFoto.startsWith("http")
+        ? `img/${rawFoto}`
+        : rawFoto;
+
     contenedor.innerHTML = `
       <h2>${pelicula.titulo}</h2>
-      <img src="${pelicula.foto}" alt="${pelicula.titulo}"/>
+      <img src="${fotoSrc}" alt="${pelicula.titulo}"/>
       <p><strong>Genre:</strong> ${pelicula.genero}</p>
       <p><strong>Duration:</strong> ${pelicula.duracion} min</p>
       <p><strong>Price:</strong> ${Number(pelicula.precio).toFixed(2)} €</p>
@@ -163,6 +182,12 @@ async function initPelicula() {
     });
 
     selectFecha.innerHTML = "";
+    if (fechasUnicas.length === 0) {
+      selectFecha.innerHTML =
+        "<p>No sessions scheduled for this movie yet.</p>";
+      return;
+    }
+
     fechasUnicas.forEach((fecha) => {
       const label = document.createElement("label");
       label.setAttribute("for", fecha);
