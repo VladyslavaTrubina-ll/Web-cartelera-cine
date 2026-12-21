@@ -1174,6 +1174,38 @@ main.ticket-system .top {
 }
 
 /* =========================================
+   light dark theme toggle button
+========================================= */
+#theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--chrome-text);
+  border: 2px solid var(--chrome-accent);
+  color: var(--chrome-accent-text);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+#theme-toggle svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: currentColor;
+}
+
+#theme-toggle:hover {
+  background-color: var(--chrome-accent);
+  transform: scale(1.06);
+}
+
+/* =========================================
    FOOTER (FIXED THEME)
 ========================================= */
 footer,
