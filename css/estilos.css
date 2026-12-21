@@ -162,6 +162,97 @@ header nav a:hover {
 }
 
 /* =========================================
+   MOVIES CATALOG GRID
+========================================= */
+.catalog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  max-width: 1000px;
+  width: 95%;
+  margin: 0 auto 12px;
+  padding: 16px 20px;
+  background: var(--block-bg);
+  border: 1px solid var(--block-border);
+  border-radius: var(--radius-card);
+}
+
+.catalog-controls input,
+.catalog-controls select {
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-color-dark);
+  font-size: 1rem;
+}
+
+.catalog-controls input {
+  flex: 1 1 260px;
+}
+
+.catalog-controls select {
+  flex: 0 1 210px;
+  cursor: pointer;
+}
+
+.catalog-controls input:focus,
+.catalog-controls select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.catalog-controls button {
+  padding: 10px 18px;
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--accent-color);
+  color: var(--btn-text);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.catalog-controls button:hover {
+  background: var(--normal-color);
+  color: var(--text-color-dark);
+}
+
+#btnResetFilters {
+  background: var(--secondary-color);
+  color: var(--chrome-text);
+}
+
+#btnResetFilters:hover {
+  background: var(--primary-color);
+  color: var(--chrome-text);
+}
+
+.catalog-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 30px;
+  font-size: 1.15rem;
+  color: var(--meta-label-color);
+}
+
+@media (max-width: 850px) {
+  .catalog-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .catalog-controls input,
+  .catalog-controls select,
+  .catalog-controls button {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* =========================================
    FORMS (LOGIN & REGISTRATION)
 ========================================= */
 .login-box,
@@ -524,13 +615,13 @@ body h1 {
 
 .moviePoster {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 20px;
   padding: 20px;
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto;
 }
-
 .pelicula-card {
   position: relative;
   border-radius: var(--radius-card);
@@ -1203,6 +1294,334 @@ main.ticket-system .top {
 #theme-toggle:hover {
   background-color: var(--chrome-accent);
   transform: scale(1.06);
+}
+/* =========================================
+   HEADER NAV SPACING & ADMIN PANEL
+========================================= */
+header .page-link {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.admin-container {
+  max-width: 1180px;
+  width: 95%;
+  margin: 24px auto 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Admin navigation tabs: wide, equal-width, centered */
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 14px;
+  width: 100%;
+  border-bottom: 2px solid var(--block-border);
+  padding-bottom: 14px;
+}
+
+.admin-tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 13px 24px;
+  border-radius: var(--radius-control);
+  background: var(--block-bg);
+  color: var(--block-text);
+  border: 1px solid var(--block-border);
+  text-decoration: none;
+  font-weight: 700;
+  text-align: center;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin-tabs a:hover {
+  border-color: var(--accent-color);
+}
+
+.admin-tabs a.active {
+  background: var(--accent-color);
+  color: var(--btn-text);
+  border-color: var(--accent-color);
+}
+
+.admin-alert {
+  padding: 14px 18px;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.admin-alert.success {
+  background: rgba(23, 127, 34, 0.16);
+  border-color: var(--green-color);
+  color: var(--green-color);
+}
+
+.admin-alert.error {
+  background: rgba(205, 25, 25, 0.16);
+  border-color: var(--red-color);
+  color: var(--red-color);
+}
+
+.admin-card {
+  background: var(--block-bg);
+  color: var(--block-text);
+  border: 1px solid var(--block-border);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-card h2 {
+  color: var(--block-accent);
+  font-size: 1.4rem;
+}
+
+.admin-intro {
+  line-height: 1.6;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.stat-box {
+  background: var(--block-inner-bg);
+  border-left: 4px solid var(--block-accent);
+  border-radius: var(--radius-control);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--block-accent);
+}
+
+.stat-label {
+  font-weight: 600;
+  color: var(--block-muted);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-field label {
+  font-weight: 700;
+  color: var(--block-text);
+}
+
+.admin-field input,
+.admin-field select,
+.admin-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-color-dark);
+  font-family: inherit;
+  font-size: 0.98rem;
+}
+
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-btn-primary,
+.admin-btn-secondary {
+  padding: 10px 20px;
+  border-radius: var(--radius-control);
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-btn-primary {
+  background: var(--accent-color);
+  color: var(--btn-text);
+}
+
+.admin-btn-primary:hover {
+  background: var(--normal-color);
+  color: var(--text-color-dark);
+}
+
+.admin-btn-secondary {
+  background: var(--secondary-color);
+  color: var(--chrome-text);
+}
+
+.admin-validation-msg {
+  color: var(--red-color);
+  font-weight: 700;
+  min-height: 20px;
+}
+
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--block-border);
+  vertical-align: middle;
+}
+
+.admin-table th {
+  color: var(--block-accent);
+  font-weight: 700;
+}
+
+.admin-thumb {
+  width: 48px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+/*.admin-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}*/
+
+.admin-actions-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.admin-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--block-text);
+  cursor: pointer;
+}
+
+.admin-checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-color);
+  cursor: pointer;
+}
+
+.admin-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-filter-form select {
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-color-dark);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.inline-delete-form {
+  display: inline;
+}
+
+.btn-edit,
+.btn-delete {
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  border: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-edit {
+  background: var(--accent-color);
+  color: var(--btn-text);
+}
+
+.btn-edit:hover {
+  background: var(--normal-color);
+  color: var(--text-color-dark);
+}
+
+.btn-delete {
+  background: var(--red-color);
+  color: var(--chrome-text);
+}
+
+.btn-delete:hover {
+  opacity: 0.88;
+}
+
+@media (max-width: 850px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* =========================================
